@@ -29,7 +29,7 @@ jobs:
           path: site-source
 
       - name: Use latest host as the published site
-        # Refresh the published artifact from the latest source repository commit (including staged cache flow v4, GoldHEN payload mapping, and Relapse firmware-chain preference).
+        # Refresh the published artifact from the latest source repository commit (including staged cache flow v5, remembered host auto-launch, and GoldHEN Relapse mapping).
         run: |
           echo "Publishing source revision:"
           git -C site-source rev-parse HEAD
@@ -99,6 +99,11 @@ jobs:
           set -euo pipefail
           test -s setup.html
           grep -q 'setup.html?route=unified' index.html
+          grep -q 'zandLastEngine' index.html
+          grep -q 'zandAutoLaunch' setup.html
+          grep -q 'انتخاب فریمور دیگر' hosts/fw-unified-500-1402/engine/index.html
+          grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-900/engine/index.html
+          grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-1000-1100/engine/index.html
           grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1302-1352.manifest
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin
