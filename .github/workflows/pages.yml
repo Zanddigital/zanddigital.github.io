@@ -29,7 +29,7 @@ jobs:
           path: site-source
 
       - name: Use latest host as the published site
-        # Refresh the published artifact from the latest source repository commit (including staged cache flow v4 and Relapse firmware-chain preference).
+        # Refresh the published artifact from the latest source repository commit (including staged cache flow v4, GoldHEN payload mapping, and Relapse firmware-chain preference).
         run: |
           echo "Publishing source revision:"
           git -C site-source rev-parse HEAD
@@ -104,6 +104,8 @@ jobs:
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin
           node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
+          grep -q 'Prefer Relapse for 12.50' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
+          node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
