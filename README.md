@@ -28,3 +28,5 @@ Instagram: zand_digital
 
 
 آخرین آماده‌سازی تست سخت‌افزاری: پوسته آفلاین، مسیرهای مستقل و کنترل سازگاری GoldHEN به‌روزرسانی شدند.
+
+<!-- Trigger Pages deployment after canonical repository rename. -->
