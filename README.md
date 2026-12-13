@@ -32,3 +32,5 @@ Instagram: zand_digital
 <!-- Trigger Pages deployment after canonical repository rename. -->
 
 <!-- Refresh deployment from latest ZAND host source. -->
+
+<!-- Refresh published ZAND host after Persian info-screen update. -->
