@@ -36,3 +36,5 @@ Instagram: zand_digital
 <!-- Refresh published ZAND host after Persian info-screen update. -->
 
 <!-- Republish corrected firmware 5.00-14.02 offline USB notice. -->
+
+<!-- Republish updated ZAND host branding and footer wording. -->
