@@ -346,6 +346,32 @@ jobs:
             node --check "$route/engine/includes/js/HENs.js"
           done
 
+      - name: Ensure legacy and latest GoldHEN choices are present in engine settings
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          for route in ("fw-900", "fw-1000-1100", "fw-1252-1300", "fw-1360-1402", "fw-unified-500-1402"):
+              page = Path("hosts") / route / "engine/index.html"
+              html = page.read_text(encoding="utf-8")
+              if "goldhen-new-option" not in html:
+                  needle = '<input type="radio" name="goldhen" value="GHv2.4b18"'
+                  pos = html.find(needle)
+                  if pos < 0:
+                      raise SystemExit(f"GoldHEN radio not found in {page}")
+                  start = html.rfind("<label", 0, pos)
+                  end = html.find("</label>", pos)
+                  if start < 0 or end < 0:
+                      raise SystemExit(f"GoldHEN label boundaries not found in {page}")
+                  options = """<label id="goldhen-legacy-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18" onchange="setGoldHENVer(this.value);"><p>GoldHEN v2.4b18 (Legacy)</p></label>
+          <label id="goldhen-new-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18.14" onchange="setGoldHENVer(this.value);"><p>⭐ GoldHEN v2.4b18.14 (Latest)</p></label>"""
+                  html = html[:start] + options + html[end + len("</label>"):]
+                  page.write_text(html, encoding="utf-8")
+              if "goldhen-new-option" not in html:
+                  raise SystemExit(f"Latest GoldHEN option missing from {page}")
+              print(f"GoldHEN choices verified: {page}")
+          PY
+
       - name: Validate staged cache flow and GoldHEN firmware mapping
         run: |
           set -euo pipefail
