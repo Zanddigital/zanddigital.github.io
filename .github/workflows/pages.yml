@@ -45,6 +45,8 @@ jobs:
           test -s WOBKOT-ROUTE.md
           grep -q 'WOBKOT_LAPSE' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
           grep -q 'WOBKOT_AFTERGLOW' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
+          grep -q 'zandWobkotMode' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
+          grep -q 'Wobkot route selected' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
           node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
           for manifest in hosts/fw-unified-500-1402/engine/includes/caches/manifest/{9xx,10xx,11xx,12xx,1300,1302-1352,140x}.manifest; do
             grep -q 'src/wobkot' "$manifest"
