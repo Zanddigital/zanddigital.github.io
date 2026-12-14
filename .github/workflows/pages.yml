@@ -150,7 +150,7 @@ jobs:
               'GHv2.4b18.14': 'goldhen_v2.4b18.14.bin'
           };
           var GOLDHEN_DEFAULT = 'GHv2.4b18.14';
-          var GOLDHEN_SUPPORTED_FW = [5.05, 5.07, 6.71, 6.72, 7.00, 7.02, 7.50, 7.51, 7.55, 8.00, 8.01, 8.03, 8. ch, 8.50, 8.52, 9.00, 9.03, 9.04, 9.50, 9.51, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00, 11.02, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02];
+          var GOLDHEN_SUPPORTED_FW = [5.05, 5.07, 6.71, 6.72, 7.00, 7.02, 7.50, 7.51, 7.55, 8.00, 8.01, 8.03, 8.50, 8.52, 9.00, 9.03, 9.04, 9.50, 9.51, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00, 11.02, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02];
           var GOLDHEN_LEGACY_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00];
           var HEN_BASE_PATH = './includes/payloads/HEN/';
           var DEFAULT_HEN = "GoldHEN";
@@ -309,7 +309,7 @@ jobs:
                       else:
                           source = source.replace("CACHE MANIFEST\\n", "CACHE MANIFEST\\n# ZAND GoldHEN 2.4b18.14\\n", 1)
                           source = source.replace("CACHE:\\n", "CACHE:\\n" + payload + "\\n", 1)
-                  source = re.sub(r"^# ZAND GoldHEN 2\\.4b18\\.14.*$", "# ZAND GoldHEN 2.4b18.14 build 2026-12-14", source, flags=re.M)
+                  source = re.sub(r"^# ZAND GoldHEN 2\.4b18\.14.*$", "# ZAND GoldHEN 2.4b18.14 build 2026-12-14", source, flags=re.M)
                   manifest.write_text(source, encoding="utf-8")
           PY
           done
@@ -330,7 +330,6 @@ jobs:
           grep -q 'انتخاب فریمور دیگر' hosts/fw-unified-500-1402/engine/index.html
           grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-900/engine/index.html
           grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-1000-1100/engine/index.html
-          grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1300.manifest
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin
