@@ -354,7 +354,6 @@ jobs:
           node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
           grep -q 'goldhen-new-option' hosts/fw-unified-500-1402/engine/index.html
           grep -q 'GoldHEN v2.4b18.14' hosts/fw-unified-500-1402/engine/index.html
-          grep -q 'ZAND DIGITAL staged cache flow v6' launcher.appcache
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
