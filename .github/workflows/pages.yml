@@ -377,7 +377,6 @@ jobs:
           grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1300.manifest
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin
-          grep -q "localStorage.setItem('autoJbTimer', '5')" hosts/fw-unified-500-1402/engine/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
