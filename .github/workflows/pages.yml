@@ -111,7 +111,7 @@ jobs:
 
           # Always use the requested five-second auto-start delay.
           html, timer_matches = re.subn(
-              r"localStorage\\.setItem\\('autoJbTimer',\\s*'0'\\);",
+              r"localStorage\.setItem\('autoJbTimer',\s*'0'\);",
               "localStorage.setItem('autoJbTimer', '5');",
               html,
               count=1
