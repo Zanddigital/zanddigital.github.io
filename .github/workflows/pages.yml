@@ -94,6 +94,232 @@ jobs:
           echo "PS4 AIO source revision:"
           git -C ps4aio-source rev-parse HEAD
 
+      - name: Add GoldHEN v2.4b18.14 and enable persistent 5-second auto start
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+          curl --fail --location --retry 3 \
+            https://github.com/patnawa/GoldhenPS4/releases/download/v1.0.7/GoldHEN_v2.4b18.14.7z \
+            --output /tmp/GoldHEN_v2.4b18.14.7z
+          echo "fe67d34f2a67b1f4f018629b51318bab40ba7ad13f2293ae802e6cb57ea202cf  /tmp/GoldHEN_v2.4b18.14.7z" | sha256sum -c -
+          mkdir -p /tmp/goldhen14
+          7z x -y -o/tmp/goldhen14 /tmp/GoldHEN_v2.4b18.14.7z
+          PAYLOAD="$(find /tmp/goldhen14 -type f -name 'goldhen_2.4b18.14.bin' -print -quit)"
+          test -n "$PAYLOAD"
+          test "$(stat -c%s "$PAYLOAD")" = "298776"
+          echo "c5480587d99efc2e3cc132352d9b7cf052dd3068280f1686e7fbb37d57e9ba8b  $PAYLOAD" | sha256sum -c -
+          for route in hosts/fw-900 hosts/fw-1000-1100 hosts/fw-1252-1300 hosts/fw-1360-1402 hosts/fw-unified-500-1402; do
+            TARGET="$route/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin"
+            mkdir -p "$(dirname "$TARGET")"
+            cp "$PAYLOAD" "$TARGET"
+            test "$(stat -c%s "$TARGET")" = "298776"
+            python3 - "$route/engine" <<'PY'
+          from pathlib import Path
+          import re, sys
+
+          root = Path(sys.argv[1])
+          index = root / "index.html"
+          html = index.read_text(encoding="utf-8")
+
+          # Keep the five-second timer on the PS4 browser and migrate old saved settings once.
+          html = html.replace(
+              "localStorage.setItem('autoJbTimer', '0');",
+              "if (/PlayStation 4/i.test(navigator.userAgent)) {\n            if (localStorage.getItem('zandAutoLaunchV2') !== '1') {\n                localStorage.setItem('autoJb', 'true');\n                localStorage.setItem('autoJbTimer', '5');\n                localStorage.setItem('zandAutoLaunchV2', '1');\n            } else if (localStorage.getItem('autoJbTimer') === null) localStorage.setItem('autoJbTimer', '5');\n        } else if (localStorage.getItem('autoJbTimer') === null) localStorage.setItem('autoJbTimer', '5');"
+          )
+          # Ensure the launcher default is enabled on PS4 even if a previous build saved false.
+          html = html.replace(
+              "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
+              "if (/PlayStation 4/i.test(navigator.userAgent) && localStorage.getItem('zandAutoLaunchV2') !== '1') { localStorage.setItem('autoJb', 'true'); localStorage.setItem('zandAutoLaunchV2', '1'); }\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
+          )
+          index.write_text(html, encoding="utf-8")
+
+          initial = root / "includes/js/initial.js"
+          if initial.exists():
+              source = initial.read_text(encoding="utf-8")
+              source = source.replace("var defaultAutoJbTimer = 0;", "var defaultAutoJbTimer = 5;")
+              source = source.replace("var defaultAutoJbTimer = 3;", "var defaultAutoJbTimer = 5;")
+              initial.write_text(source, encoding="utf-8")
+
+          # Both payloads are local. v2.4b18 is the legacy official release;
+          # v2.4b18.14 is the newer build with firmware-specific support through 14.02.
+          hens = root / "includes/js/HENs.js"
+          hens.write_text(r"""
+          var GOLDHEN_VERSIONS = {
+              'GHv2.4b18': 'goldhen_v2.4b18.bin',
+              'GHv2.4b18.14': 'goldhen_v2.4b18.14.bin'
+          };
+          var GOLDHEN_DEFAULT = 'GHv2.4b18.14';
+          var GOLDHEN_SUPPORTED_FW = [5.05, 5.07, 6.71, 6.72, 7.00, 7.02, 7.50, 7.51, 7.55, 8.00, 8.01, 8.03, 8. ch, 8.50, 8.52, 9.00, 9.03, 9.04, 9.50, 9.51, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00, 11.02, 11.50, 11.52, 12.00, 12.02, 12.50, 12.52, 13.00, 13.02, 13.04, 13.50, 13.52, 14.00, 14.02];
+          var GOLDHEN_LEGACY_FW = [5.05, 6.71, 6.72, 9.00, 9.60, 10.00, 10.01, 10.50, 10.70, 10.71, 11.00];
+          var HEN_BASE_PATH = './includes/payloads/HEN/';
+          var DEFAULT_HEN = "GoldHEN";
+
+          function isGoldHENVersionSupportedOnFirmware(version, fw) {
+              var n = Number(parseFloat(fw));
+              if (!isFinite(n)) return false;
+              if (version === 'GHv2.4b18') {
+                  return GOLDHEN_LEGACY_FW.some(function (v) { return Math.abs(v - n) < 0.001; });
+              }
+              if (version !== 'GHv2.4b18.14') return false;
+              return GOLDHEN_SUPPORTED_FW.some(function (v) { return Math.abs(v - n) < 0.001; });
+          }
+          function isGoldHENFirmwareSupported(fw) {
+              return isGoldHENVersionSupportedOnFirmware('GHv2.4b18.14', fw) ||
+                  isGoldHENVersionSupportedOnFirmware('GHv2.4b18', fw);
+          }
+          function getGoldHENVersionForFirmware(fw) {
+              var saved = storage.getString('GHVer', GOLDHEN_DEFAULT);
+              if (isGoldHENVersionSupportedOnFirmware(saved, fw)) return saved;
+              if (isGoldHENVersionSupportedOnFirmware(GOLDHEN_DEFAULT, fw)) return GOLDHEN_DEFAULT;
+              if (isGoldHENVersionSupportedOnFirmware('GHv2.4b18', fw)) return 'GHv2.4b18';
+              return null;
+          }
+          function GoldHEN() {
+              var fw = getPs4FwVersion();
+              var version = getGoldHENVersionForFirmware(fw);
+              if (!version || !GOLDHEN_VERSIONS[version]) return false;
+              storage.set('GHVer', version);
+              storage.session.set('payload_path', HEN_BASE_PATH + GOLDHEN_VERSIONS[version]);
+              return true;
+          }
+          function PS4HEN() {
+              var fw = getPs4FwVersion();
+              var file = (fw == 4.74) ? "PS4HEN-474.bin" : ((fw == 4.55) ? "PS4HEN-455.bin" : "PS4HEN.bin");
+              storage.session.set('payload_path', HEN_BASE_PATH + file);
+          }
+          function nexHEN() {
+              storage.session.set('payload_path', HEN_BASE_PATH + 'nexHEN-ps4.bin');
+          }
+          function chooseHEN() {
+              if (user.currentJbFlavor === 'PS4HEN') PS4HEN();
+              else if (user.currentJbFlavor === 'nexHEN') nexHEN();
+              else GoldHEN();
+          }
+          function isGoldHENVersionAllowed(version) {
+              return isGoldHENVersionSupportedOnFirmware(version, getPs4FwVersion());
+          }
+          function setGoldHENVer(value) {
+              if (!isGoldHENVersionAllowed(value)) {
+                  alert(window.lang.unsupportedFirmware + getPs4FwVersion());
+                  value = getGoldHENVersionForFirmware(getPs4FwVersion());
+              }
+              if (!value) return;
+              storage.set('GHVer', value);
+              GoldHEN();
+          }
+          function loadGoldHENVer() {
+              var fw = getPs4FwVersion();
+              var legacy = isGoldHENVersionAllowed('GHv2.4b18');
+              var latest = isGoldHENVersionAllowed('GHv2.4b18.14');
+              if (typeof toggleVisibility === 'function') {
+                  toggleVisibility('goldhen-legacy-option', legacy);
+                  toggleVisibility('goldhen-new-option', latest);
+              }
+              var version = getGoldHENVersionForFirmware(fw);
+              if (version) {
+                  storage.set('GHVer', version);
+                  var radio = document.querySelector('input[name="goldhen"][value="' + version + '"]');
+                  if (radio) radio.checked = true;
+              }
+          }
+          function saveJbFlavor(name, value) {
+              storage.set('jailbreakFlavor', value);
+              var otherName = (name === 'hen') ? 'hen2' : 'hen';
+              var other = document.querySelector('input[name="' + otherName + '"][value="' + value + '"]');
+              if (other) other.checked = true;
+              user.currentJbFlavor = value;
+              chooseHEN();
+          }
+          function loadJbFlavor() {
+              var flavor = user.currentJbFlavor || DEFAULT_HEN;
+              ['hen', 'hen2'].forEach(function (name) {
+                  var radio = document.querySelector('input[name="' + name + '"][value="' + flavor + '"]');
+                  if (radio) radio.checked = true;
+              });
+          }
+          function updateHenFlavorVisibility(fwVersion) {
+              var fw = parseFloat(fwVersion);
+              if (isNaN(fw)) return;
+              var hideGold = !isGoldHENFirmwareSupported(fw);
+              var hideNex = (fw > commonMax || fw < 4.74);
+              var hidePS4 = (fw > commonMax && fw != 4.55 && fw != 4.74);
+              ['goldhen-label-initial', 'goldhen-label-exploit', 'chooseGoldHEN'].forEach(function (id) {
+                  var el = document.getElementById(id);
+                  if (el) toggleVisibility(id, !hideGold);
+              });
+              ['nexHEN-label-initial', 'nexHEN-label-exploit'].forEach(function (id) {
+                  var el = document.getElementById(id);
+                  if (el) toggleVisibility(id, !hideNex);
+              });
+              ['PS4HEN-label-initial', 'PS4HEN-label-exploit'].forEach(function (id) {
+                  var el = document.getElementById(id);
+                  if (el) toggleVisibility(id, !hidePS4);
+              });
+              if (!hideGold) {
+                  user.currentJbFlavor = 'GoldHEN';
+                  storage.set('jailbreakFlavor', 'GoldHEN');
+                  loadGoldHENVer();
+                  GoldHEN();
+              }
+              if (hideGold) {
+                  storage.set('autoJb', false);
+                  var inputs = document.querySelectorAll('input[name="hen"][value="PS4HEN"], input[name="hen2"][value="PS4HEN"]');
+                  for (var i = 0; i < inputs.length; i++) inputs[i].checked = true;
+                  user.currentJbFlavor = 'PS4HEN';
+                  storage.set('jailbreakFlavor', 'PS4HEN');
+                  PS4HEN();
+              }
+          }
+          """, encoding="utf-8")
+
+          # Present two selectable GoldHEN builds in settings, and make the branding explicit.
+          html = index.read_text(encoding="utf-8")
+          html = html.replace("GoldHEN Versions", "GoldHEN طلایی | انتخاب نسخه")
+          html = re.sub(
+              r'<label class="flex items-center text-white/80">\s*<input type="radio" name="goldhen" value="GHv2\.4b18"[^>]*>[\s\S]*?</label>',
+              '<label id="goldhen-legacy-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18" onchange="setGoldHENVer(this.value);"><p>GoldHEN v2.4b18 (Legacy)</p></label>\n<label id="goldhen-new-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18.14" onchange="setGoldHENVer(this.value);"><p>⭐ GoldHEN v2.4b18.14 (Latest)</p></label>',
+              html,
+              count=1
+          )
+          html = html.replace(
+              "<span class=\"text-lg font-semibold text-white/90 select-none\">GoldHEN</span>",
+              "<span class=\"text-lg font-semibold text-white/90 select-none\">⭐ GoldHEN طلایی</span>"
+          )
+          html = html.replace(
+              "<span class=\"text-base font-semibold text-white/90 select-none\">GoldHEN</span>",
+              "<span class=\"text-base font-semibold text-white/90 select-none\">⭐ GoldHEN طلایی</span>"
+          )
+          # Verify the latest payload before presenting the selector as ready.
+          html = html.replace(
+              "fetch('./includes/payloads/HEN/goldhen_v2.4b18.bin'",
+              "fetch('./includes/payloads/HEN/goldhen_v2.4b18.14.bin'"
+          )
+          index.write_text(html, encoding="utf-8")
+
+          # Every firmware-specific AppCache must contain the selected payload or offline launch will fail.
+          manifest_dir = root / "includes/caches/manifest"
+          if manifest_dir.exists():
+              for manifest in manifest_dir.glob("*.manifest"):
+                  source = manifest.read_text(encoding="utf-8")
+                  payload = "../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin"
+                  if payload not in source:
+                      if "CACHE:\\n" in source:
+                          source = source.replace("CACHE:\\n", "CACHE:\\n" + payload + "\\n", 1)
+                      else:
+                          source = source.replace("CACHE MANIFEST\\n", "CACHE MANIFEST\\n# ZAND GoldHEN 2.4b18.14\\n", 1)
+                          source = source.replace("CACHE:\\n", "CACHE:\\n" + payload + "\\n", 1)
+                  source = re.sub(r"^# ZAND GoldHEN 2\\.4b18\\.14.*$", "# ZAND GoldHEN 2.4b18.14 build 2026-12-14", source, flags=re.M)
+                  manifest.write_text(source, encoding="utf-8")
+          PY
+          done
+
+          echo "GoldHEN v2.4b18.14 verified and copied to all five local firmware routes."
+          for route in hosts/fw-900 hosts/fw-1000-1100 hosts/fw-1252-1300 hosts/fw-1360-1402 hosts/fw-unified-500-1402; do
+            test -s "$route/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin"
+            node --check "$route/engine/includes/js/HENs.js"
+          done
+
       - name: Validate staged cache flow and GoldHEN firmware mapping
         run: |
           set -euo pipefail
@@ -105,6 +331,10 @@ jobs:
           grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-900/engine/index.html
           grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-1000-1100/engine/index.html
           grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
+          grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
+          grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1300.manifest
+          test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin
+          grep -q "localStorage.setItem('autoJbTimer', '5')" hosts/fw-unified-500-1402/engine/index.html
           grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1302-1352.manifest
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin
           node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
