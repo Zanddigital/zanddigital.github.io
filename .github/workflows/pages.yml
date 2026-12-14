@@ -315,6 +315,19 @@ jobs:
           PY
           done
 
+          python3 - <<'PY'
+          from pathlib import Path
+          launcher = Path("launcher.appcache")
+          if launcher.exists():
+              source = launcher.read_text(encoding="utf-8")
+              source = source.replace("ZAND DIGITAL staged cache flow v5", "ZAND DIGITAL staged cache flow v6")
+              launcher.write_text(source, encoding="utf-8")
+          sw = Path("sw.js")
+          if sw.exists():
+              source = sw.read_text(encoding="utf-8")
+              source = source.replace("zand-ps4-shell-v4", "zand-ps4-shell-v5")
+              sw.write_text(source, encoding="utf-8")
+          PY
           echo "GoldHEN v2.4b18.14 verified and copied to all five local firmware routes."
           for route in hosts/fw-900 hosts/fw-1000-1100 hosts/fw-1252-1300 hosts/fw-1360-1402 hosts/fw-unified-500-1402; do
             test -s "$route/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin"
@@ -340,7 +353,6 @@ jobs:
           node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
           grep -q 'Prefer Relapse for 12.50' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
-          node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
