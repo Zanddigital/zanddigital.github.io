@@ -1,0 +1,134 @@
+name: Deploy ZAND DIGITAL PS4 Host
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ZAND DIGITAL site repository
+        uses: actions/checkout@v4
+
+      - name: Checkout latest independent host source
+        uses: actions/checkout@v4
+        with:
+          repository: Zanddigital/zand-ps4-host-v2
+          ref: main
+          path: site-source
+
+      - name: Use latest host as the published site
+        # Refresh the published artifact from the latest source repository commit (including staged cache flow v5, remembered host auto-launch, and GoldHEN Relapse mapping).
+        run: |
+          echo "Publishing source revision:"
+          git -C site-source rev-parse HEAD
+          rsync -a --delete --exclude='.git' --exclude='site-source/' --exclude='backups/' --exclude='.github/workflows/pages.yml' site-source/ ./
+          rm -rf site-source
+
+      - name: Checkout upstream Afterglow
+        uses: actions/checkout@v4
+        with:
+          repository: well0nez/afterglow-web
+          ref: main
+          path: afterglow-source
+
+      - name: Checkout upstream PS4 AIO
+        uses: actions/checkout@v4
+        with:
+          repository: eddieygaming/ps4aio
+          ref: caf8efbeb078a54dbe1c93b48bccf93569ef9a09
+          path: ps4aio-source
+
+      - name: Vendor PS4 AIO for same-origin offline cache
+        run: |
+          mkdir -p ps4aio
+          cp -a ps4aio-source/. ps4aio/
+          rm -rf ps4aio/.git
+          echo "Vendored PS4 AIO revision:"
+          git -C ps4aio-source rev-parse HEAD
+
+      - name: Fix PS4 AIO firmware-selector fallback route
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for rel in ("700/version-selector.html", "900/version-selector.html", "css/version-selector.html"):
+              page = Path("ps4aio") / rel
+              source = page.read_text(encoding="utf-8")
+              old = "return '/webkit/';"
+              if old not in source:
+                  raise SystemExit(f"Expected fallback route not found in {page}")
+              page.write_text(source.replace(old, "return '../index.html';", 1), encoding="utf-8")
+              print(f"Fixed fallback route in {page}")
+          PY
+
+      - name: Vendor Afterglow for same-origin offline cache
+        run: |
+          mkdir -p afterglow
+          cp -a afterglow-source/. afterglow/
+          rm -rf afterglow/.git
+          echo "Vendored Afterglow revision:"
+          git -C afterglow-source rev-parse HEAD
+
+      - name: Install firmware-matched GoldHEN payload in the local ZAND engine
+        run: |
+          set -euo pipefail
+          TARGET="hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin"
+          SOURCE="ps4aio-source/relapse/goldhen/goldhen.bin"
+          test -s "$SOURCE"
+          mkdir -p "$(dirname "$TARGET")"
+          cp "$SOURCE" "$TARGET"
+          test "$(stat -c%s "$TARGET")" = "293120"
+          echo "GoldHEN 2.4b18.12 payload installed into local ZAND engine:"
+          sha256sum "$TARGET"
+          echo "PS4 AIO source revision:"
+          git -C ps4aio-source rev-parse HEAD
+
+      - name: Validate staged cache flow and GoldHEN firmware mapping
+        run: |
+          set -euo pipefail
+          test -s setup.html
+          grep -q 'setup.html?route=unified' index.html
+          grep -q 'zandLastEngine' index.html
+          grep -q 'zandAutoLaunch' setup.html
+          grep -q 'انتخاب فریمور دیگر' hosts/fw-unified-500-1402/engine/index.html
+          grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-900/engine/index.html
+          grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-1000-1100/engine/index.html
+          grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
+          grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1302-1352.manifest
+          test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin
+          node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
+          node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
+          grep -q 'Prefer Relapse for 12.50' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
+          node --check hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
