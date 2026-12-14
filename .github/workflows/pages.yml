@@ -309,11 +309,11 @@ jobs:
                   source = "\n".join(line for line in source.splitlines() if "goldhen_v2.4b18.12.bin" not in line) + "\n"
                   payload = "../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin"
                   if payload not in source:
-                      if "CACHE:\\n" in source:
-                          source = source.replace("CACHE:\\n", "CACHE:\\n" + payload + "\\n", 1)
+                      if "CACHE:\n" in source:
+                          source = source.replace("CACHE:\n", "CACHE:\n" + payload + "\n", 1)
                       else:
-                          source = source.replace("CACHE MANIFEST\\n", "CACHE MANIFEST\\n# ZAND GoldHEN 2.4b18.14\\n", 1)
-                          source = source.replace("CACHE:\\n", "CACHE:\\n" + payload + "\\n", 1)
+                          source = source.replace("CACHE MANIFEST\n", "CACHE MANIFEST\n# ZAND GoldHEN 2.4b18.14\n", 1)
+                          source = source.replace("CACHE:\n", "CACHE:\n" + payload + "\n", 1)
                   source = re.sub(r"^# ZAND GoldHEN 2\.4b18\.14.*$", "# ZAND GoldHEN 2.4b18.14 build 2026-12-14", source, flags=re.M)
                   manifest.write_text(source, encoding="utf-8")
           PY
