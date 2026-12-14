@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fa" dir="rtl" manifest="launcher.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<meta name="description" content="طراحی و کدنویسی: معین / زند دیجیتال فروشگاه زند دیجیتال">
+<title>ZAND DIGITAL | PS4 HOST</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--line:#252c38;--muted:#9aa5b5;--red:#ed3348;--white:#f5f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#35131c 0,transparent 48%),var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+main{width:min(920px,92%);margin:auto;padding:28px 0 24px}
+header{text-align:center;padding:12px 0 24px}
+.brand-logo{display:block;width:min(270px,78vw);height:auto;margin:0 auto 8px;filter:drop-shadow(0 10px 22px #ed334833)}
+.logo span{color:var(--red)}
+h1{font-size:clamp(25px,5vw,39px);letter-spacing:2px;margin:13px 0 6px}
+header p{margin:0;color:var(--muted);font-size:13px}
+.hero,.panel{background:linear-gradient(145deg,#151a23,#10141b);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0}
+.hero{text-align:center}
+.eyebrow{font-size:11px;color:#ff8794;letter-spacing:1.5px}
+.hero h2{font-size:21px;margin:10px 0}
+.hero p{font-size:13px;line-height:2;color:#b1bac8;margin:0}
+.pill{display:inline-block;margin-top:13px;padding:7px 12px;border:1px solid #51303a;border-radius:99px;color:#ff9aa5;font-size:11px}
+.auto-launch{display:block;width:min(100%,390px);margin:18px auto 0;padding:15px 18px;border:1px solid #ed3348;border-radius:12px;background:linear-gradient(135deg,#a9142b,#ed3348);color:#fff;font:700 15px Tahoma,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 24px #ed334833}
+.auto-launch:focus{outline:2px solid #fff;outline-offset:3px}
+.unified-launch{display:block;width:min(100%,520px);margin:14px auto 8px;padding:17px 18px;border:1px solid #ff8794;border-radius:14px;background:linear-gradient(120deg,#8d1022,#ed3348 55%,#7d101f);color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 10px 28px #ed334833}
+.unified-launch small{display:block;margin-top:7px;font-size:11px;font-weight:400;color:#ffe1e5;line-height:1.8}
+#autoHostStatus{min-height:22px;margin-top:10px;color:#ffb1ba;font-size:11px;line-height:1.8}
+.panel h3{margin:0 0 6px;font-size:16px}
+.sub{color:var(--muted);font-size:11px;line-height:1.9;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.version{aspect-ratio:1/1;min-width:0;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--white);text-align:center;padding:12px;border-radius:15px;border:1px solid #303846;background:#0b0f16;transition:border-color .15s,transform .15s}
+.version:hover,.version:focus{border-color:var(--red);outline:none;transform:translateY(-2px)}
+.version strong{display:block;font-size:clamp(21px,2.7vw,29px);line-height:1.35;direction:ltr}
+.version.range-card{border-color:#ed3348;background:linear-gradient(145deg,#24121a,#11151d);box-shadow:inset 0 0 18px #ed33481c}
+.range-numbers{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#ff8794;direction:ltr}
+.range-numbers span{white-space:nowrap;font-size:clamp(21px,2.5vw,27px);line-height:1.2}
+.range-numbers i{font-style:normal;font-size:13px;line-height:1.2;color:#f4b4bc}
+.info,.warn{font-size:11px;line-height:2;padding:12px 14px;border-radius:11px;margin-top:14px}
+.info{background:#121c27;border-right:3px solid #528db8;color:#c5dced}
+.warn{background:#24191a;border-right:3px solid #d88a42;color:#f0d2b4}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.step{background:#0b1017;border:1px solid #252e3b;border-radius:11px;padding:12px;text-align:center}
+.step b{display:block;color:#ff7181;font-size:12px;margin-bottom:6px}
+.step span{font-size:10px;color:#b5bfcc;line-height:1.8}
+footer{text-align:center;color:#8f9aaa;font-size:11px;line-height:2.1;margin-top:22px}
+footer b{color:#e7ebf2}
+footer a{color:#ff8794;text-decoration:none}
+@media(max-width:520px){main{padding-top:17px}.hero,.panel{padding:16px}.steps{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.version{border-radius:13px;padding:9px}.version strong{font-size:clamp(19px,5vw,25px)}.range-numbers span{font-size:clamp(20px,5vw,25px)}}
+
+.launch-screen{background:linear-gradient(145deg,#171b25,#0d1118);border:1px solid #71313b;border-radius:18px;padding:22px;margin:14px 0;text-align:center;box-shadow:0 12px 32px #0005}
+.launch-screen[hidden]{display:none}
+.launch-screen .host-tag{display:inline-block;padding:6px 12px;border:1px solid #61303a;border-radius:99px;color:#ff9aa5;font-size:11px}
+.launch-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px auto;max-width:680px}
+.meta-card,.host-info-box{background:#0b1017;border:1px solid #303846;border-radius:12px;padding:13px 10px;text-align:center}
+.meta-card small{display:block;color:#9da8b7;font-size:10px;margin-bottom:8px}
+.meta-card strong{display:block;color:#fff;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.host-info-box{max-width:680px;margin:12px auto;text-align:right;line-height:2;color:#c5ceda;font-size:12px}
+.host-info-box b{color:#ff8794}
+@media(max-width:520px){.launch-meta{gap:7px}.meta-card{padding:10px 5px}.meta-card strong{font-size:12px}}
+.launch-screen h2{font-size:clamp(21px,4vw,28px);margin:14px 0 8px}
+.launch-screen p{font-size:12px;color:#b8c1ce;line-height:2;margin:8px 0}
+.launch-actions{display:grid;grid-template-columns:1fr;gap:10px;max-width:420px;margin:18px auto 0}
+.launch-btn,.back-btn{display:block;width:100%;padding:15px 16px;border-radius:12px;text-decoration:none;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer}
+.launch-btn{background:linear-gradient(120deg,#9d1429,#ed3348);border:1px solid #ff8794;color:white}
+.back-btn{background:#121822;border:1px solid #343e4c;color:#e7ebf2}
+.launch-note{font-size:10px!important;color:#9da8b7!important}
+
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" role="img" aria-label="ZAND DIGITAL">
+<defs>
+ <linearGradient id="zr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6472"/><stop offset=".48" stop-color="#ed263b"/><stop offset="1" stop-color="#a90d20"/></linearGradient>
+ <linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#687080"/><stop offset=".42" stop-color="#242a34"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+</defs>
+<g transform="translate(22 8)">
+ <path d="M12 12H235L210 49H102L185 91H83L12 132H224L199 153H0L28 113L103 74H0Z" fill="url(#zr)" stroke="#ff8a94" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M270 38H352C413 38 448 67 448 104S413 153 352 153H218L244 116H350C376 116 390 111 390 99S376 76 350 76H244Z" fill="url(#dg)" stroke="#9ba3af" stroke-opacity=".65" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M247 116H350" stroke="#e9edf4" stroke-opacity=".25" stroke-width="3"/>
+</g>
+<text x="240" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="9" fill="#f3f5f8">ZAND DIGITAL</text>
+</svg>
+<p>مرجع تخصصی بازی و خدمات کنسول</p>
+</header>
+<section class="launch-screen" id="launchScreen" hidden aria-live="polite"><span class="host-tag">ZAND DIGITAL · PRIVATE LAUNCHER</span><h2 id="launchTitle">آماده‌سازی میزبان</h2><p id="launchDescription">میزبان سازگار با فریمور انتخاب‌شده آماده باز شدن است.</p><div class="launch-meta"><div class="meta-card"><small>آخرین بروزرسانی</small><strong id="metaDate">۱۴۰۵/۰۹/۱۷</strong></div><div class="meta-card"><small>نسخه فریمور</small><strong id="metaFirmware">—</strong></div><div class="meta-card"><small>نوع هاست</small><strong id="metaHostType">—</strong></div></div><div class="host-info-box"><b>اطلاعات میزبان</b><br><span id="metaHostInfo">اطلاعات میزبان انتخاب‌شده</span></div><div class="launch-actions"><a class="launch-btn" id="launchNow" href="#">ورود به محیط اجرای هاست</a><a class="back-btn" href="./">بازگشت به انتخاب فریمور</a></div><p class="launch-note">برای حفظ سازگاری مرورگر PS4، محیط اجرای هاست در همان دامنه و به‌صورت صفحه اصلی باز می‌شود؛ از iframe استفاده نمی‌کنیم.</p></section>
+<section class="hero">
+<div class="eyebrow">PLAYSTATION 4 · HOST</div>
+<h2>هاست اختصاصی پلی‌استیشن ۴</h2>
+<p>نسخه دقیق سیستم‌عامل کنسول را انتخاب کنید تا به میزبان سازگار هدایت شوید.</p>
+<div class="pill">نسخه اختصاصی فروشگاه زند دیجیتال</div>
+<button class="auto-launch" type="button" onclick="autoDetectHost()">تشخیص خودکار فریمور و ورود به هاست</button>
+<p id="autoHostStatus" aria-live="polite">روی مرورگر خود PS4 بزنید؛ نسخه دستگاه به‌صورت خودکار تشخیص داده می‌شود.</p>
+</section>
+<section class="panel">
+<h3>انتخاب فریمور متناسب با ورژن دستگاه شما</h3>
+
+<div class="grid" id="firmware-grid">
+<a class="version range-card" href="?host=unified" aria-label="۵ تا ۱۴.۰۲"><strong class="range-numbers"><span>5.00</span><i>تا</i><span>14.02</span></strong></a>
+<a class="version" href="?host=672" aria-label="6.72"><strong>6.72</strong></a>
+<a class="version range-card" href="?host=700" aria-label="7.00 تا 8.52"><strong class="range-numbers"><span>7.00</span><i>تا</i><span>8.52</span></strong></a>
+<a class="version range-card" href="?host=900" aria-label="9.00 تا 9.60"><strong class="range-numbers"><span>9.00</span><i>تا</i><span>9.60</span></strong></a>
+<a class="version range-card" href="?host=1000" aria-label="10.00 تا 11.02"><strong class="range-numbers"><span>10.00</span><i>تا</i><span>11.02</span></strong></a>
+<a class="version range-card" href="?host=1150" aria-label="11.50 تا 13.00"><strong class="range-numbers"><span>11.50</span><i>تا</i><span>13.00</span></strong></a>
+<a class="version range-card" href="?host=1302" aria-label="13.02 تا 13.52"><strong class="range-numbers"><span>13.02</span><i>تا</i><span>13.52</span></strong></a>
+<a class="version range-card" href="?host=1400" aria-label="14.00 تا 14.02"><strong class="range-numbers"><span>14.00</span><i>تا</i><span>14.02</span></strong></a>
+</div>
+<div class="info"><b>آخرین بروزرسانی:</b> ۱۴۰۵/۰۹/۱۷<br><b>راهنمای سریع:</b> مرورگر PS4 را باز کنید، آدرس هاست را وارد کنید و فریمور دقیق دستگاه را بزنید. در صفحه Afterglow می‌توانید GoldHEN یا ps4-hen را انتخاب کنید. بعد از هر بار راه‌اندازی مجدد کنسول، اجرای دوباره جیلبریک لازم است.</div>
+<div class="warn"><b>توجه:</b> فریمورهای پشتیبانی‌شده در کارت‌ها به‌صورت بازه‌های مشخص نمایش داده شده‌اند؛ نسخه‌های خارج از این بازه‌ها را انتخاب نکنید. برای استفاده آفلاین، کش همان میزبان را ابتدا با اینترنت کامل نصب کنید. باز شدن صفحه به‌تنهایی موفقیت اجرای آفلاین را ثابت نمی‌کند.</div>
+</section>
+<section class="panel">
+<h3>روش استفاده</h3>
+<div class="steps">
+<div class="step"><b>۱ · بررسی نسخه</b><span>از Settings نسخه دقیق سیستم‌عامل را ببینید.</span></div>
+<div class="step"><b>۲ · انتخاب میزبان</b><span>کارت همان نسخه را از همین صفحه باز کنید.</span></div>
+<div class="step"><b>۳ · اجرای مجدد</b><span>پس از هر خاموش و روشن شدن، جیلبریک باید دوباره اجرا شود.</span></div>
+</div>
+</section>
+<footer>
+<b>فروشگاه زند دیجیتال | ZAND DIGITAL</b><br>
+سنندج، خیابان فردوسی، پشت پاساژ آشنا، پاساژ خالص، طبقه بالا، واحد ۴۱<br>
+تلفن: 09187839530 · Instagram: <a href="https://instagram.com/zand_digital">zand_digital</a><br>
+<a href="https://github.com/Zanddigital/-zand-digital-ps4-host">مخزن رسمی پروژه در GitHub</a>
+</footer>
+</main>
+
+<script>
+var ZD_HOST_META = {"505":{"firmware":"۵.۰۵","type":"PS4 AIO","info":"میزبان مستقل PS4 AIO برای فریمور ۵.۰۵."},"672":{"firmware":"۶.۷۲","type":"PS4 AIO","info":"میزبان مستقل PS4 AIO برای فریمور ۶.۷۲."},"700":{"firmware":"۷.۰۰ تا ۸.۵۲","type":"PS4 AIO","info":"انتخاب‌گر نسخه میزبان PS4 AIO."},"900":{"firmware":"۹.۰۰ تا ۹.۶۰","type":"PS4 AIO","info":"انتخاب‌گر نسخه میزبان PS4 AIO."},"1000":{"firmware":"۱۰.۰۰ تا ۱۱.۰۲","type":"CSSFontFace / UAF","info":"انتخاب‌گر نسخه میزبان PS4 AIO."},"1150":{"firmware":"۱۱.۵۰ تا ۱۳.۰۰","type":"Slopkit","info":"میزبان سازگار Slopkit."},"1302":{"firmware":"۱۳.۰۲ تا ۱۳.۵۲","type":"GoldHEN Local Host","info":"میزبان GoldHEN نسخه 2.4b18.14؛ اجرای واقعی روی کنسول نیازمند تست سخت‌افزاری است."},"1400":{"firmware":"۱۴.۰۰ تا ۱۴.۰۲","type":"Afterglow","info":"محیط اجرای Afterglow."},"unified":{"firmware":"۵.۰۵ تا ۱۴.۰۲","type":"میزبان یکپارچه","info":"مسیر یکپارچه؛ نسخه‌های قابل پشتیبانی را در خود میزبان بررسی کنید."}};
+var ZD_HOSTS = {
+  unified:{title:"میزبان یکپارچه · ۵.۰۵ تا ۱۴.۰۲",description:"این گزینه فقط نسخه‌هایی را می‌پذیرد که داخل میزبان یکپارچه پشتیبانی شده‌اند.",path:"g2all/index.html"},
+  "505":{title:"میزبان فریمور ۵.۰۵",description:"محیط اجرای مخصوص فریمور ۵.۰۵.",path:"ps4aio/505/index.html"},
+  "672":{title:"میزبان فریمور ۶.۷۲",description:"محیط اجرای مخصوص فریمور ۶.۷۲.",path:"ps4aio/672/index.html"},
+  "700":{title:"میزبان فریمورهای ۷.۰۰ تا ۸.۵۲",description:"پس از ورود، نسخه دقیق دستگاه را در انتخاب‌گر میزبان مشخص کنید.",path:"ps4aio/700/version-selector.html"},
+  "900":{title:"میزبان فریمورهای ۹.۰۰ تا ۹.۶۰",description:"پس از ورود، نسخه دقیق دستگاه را در انتخاب‌گر میزبان مشخص کنید.",path:"ps4aio/900/version-selector.html"},
+  "1000":{title:"میزبان فریمورهای ۱۰.۰۰ تا ۱۱.۰۲",description:"پس از ورود، نسخه دقیق دستگاه را در انتخاب‌گر میزبان مشخص کنید.",path:"ps4aio/css/version-selector.html"},
+  "1150":{title:"میزبان فریمورهای ۱۱.۵۰ تا ۱۳.۰۰",description:"این مسیر از میزبان سازگار Slopkit استفاده می‌کند.",path:"ps4aio/slopkit/version-selector.html"},
+  "1302":{title:"میزبان فریمورهای ۱۳.۰۲ تا ۱۳.۵۲",description:"این مسیر از میزبان سازگار Relapse استفاده می‌کند.",path:"ps4aio/relapse/version-selector.html"},
+  "1400":{title:"میزبان فریمورهای ۱۴.۰۰ تا ۱۴.۰۲",description:"محیط اجرای Afterglow در دامنه ZAND DIGITAL میزبانی می‌شود.",path:"afterglow/index.html"}
+};
+function showHostLaunch(key){
+  var host=ZD_HOSTS[key];
+  if(!host)return false;
+  document.getElementById("launchTitle").textContent=host.title;
+  document.getElementById("launchDescription").textContent=host.description;
+  var meta=ZD_HOST_META[key]||{};
+  document.getElementById("metaDate").textContent="۱۴۰۵/۰۹/۱۷";
+  document.getElementById("metaFirmware").textContent=meta.firmware||"—";
+  document.getElementById("metaHostType").textContent=meta.type||"—";
+  document.getElementById("metaHostInfo").textContent=meta.info||host.description;
+  document.getElementById("launchNow").href=host.path;
+  document.getElementById("launchScreen").hidden=false;
+  var sections=document.querySelectorAll("main > .hero, main > .panel");
+  for(var i=0;i<sections.length;i++){sections[i].setAttribute("hidden","hidden");}
+  document.title="ZAND DIGITAL | "+host.title;
+  return true;
+}
+function autoDetectHost() {
+  var ua=navigator.userAgent||"";
+  var match=ua.match(/PlayStation\s+4[\/ ]([\d.]+)/i);
+  var status=document.getElementById("autoHostStatus");
+  if(!match){status.textContent="فریمور از این مرورگر قابل تشخیص نیست. برای انتخاب دستی، کارت نسخه را بزنید.";return;}
+  var fw=parseFloat(match[1]),key=null;
+  if(fw===5.05)key="505";
+  else if(fw===6.72)key="672";
+  else if(fw>=7&&fw<=8.52)key="700";
+  else if(fw>=9&&fw<=9.60)key="900";
+  else if(fw>=10&&fw<=11.02)key="1000";
+  else if(fw>=11.50&&fw<=13)key="1150";
+  else if(fw>=13.02&&fw<=13.52)key="1302";
+  else if(fw>=14&&fw<=14.02)key="1400";
+  if(!key){status.textContent="فریمور "+match[1]+" در فهرست مسیرهای فعلی قرار ندارد.";return;}
+  window.location.href="?host="+key;
+}
+(function(){
+  var query=window.location.search.match(/[?&]host=([a-z0-9]+)/i);
+  var key=query?query[1]:null;
+  if(key){showHostLaunch(key);}
+})();
+</script>
+
+</body>
+</html>
