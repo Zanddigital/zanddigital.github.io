@@ -109,11 +109,16 @@ jobs:
           index = root / "index.html"
           html = index.read_text(encoding="utf-8")
 
-          # Keep the five-second timer on the PS4 browser and migrate old saved settings once.
-          html = html.replace(
-              "localStorage.setItem('autoJbTimer', '0');",
-              "if (/PlayStation 4/i.test(navigator.userAgent)) {\n            if (localStorage.getItem('zandAutoLaunchV2') !== '1') {\n                localStorage.setItem('autoJb', 'true');\n                localStorage.setItem('autoJbTimer', '5');\n                localStorage.setItem('zandAutoLaunchV2', '1');\n            } else if (localStorage.getItem('autoJbTimer') === null) localStorage.setItem('autoJbTimer', '5');\n        } else if (localStorage.getItem('autoJbTimer') === null) localStorage.setItem('autoJbTimer', '5');"
+          # Always use the requested five-second auto-start delay.
+          html, timer_matches = re.subn(
+              r"localStorage\\.setItem\\('autoJbTimer',\\s*'0'\\);",
+              "localStorage.setItem('autoJbTimer', '5');",
+              html,
+              count=1
           )
+          if "localStorage.setItem('autoJbTimer', '5')" not in html:
+              raise SystemExit(f"Could not set five-second auto-start timer in {index}")
+
           # Ensure the launcher default is enabled on PS4 even if a previous build saved false.
           html = html.replace(
               "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
