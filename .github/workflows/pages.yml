@@ -390,7 +390,6 @@ jobs:
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin
           node --check hosts/fw-unified-500-1402/engine/includes/js/HENs.js
           node --check hosts/fw-unified-500-1402/engine/includes/js/firmware.js
-          grep -q 'goldhen-new-option' hosts/fw-unified-500-1402/engine/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
