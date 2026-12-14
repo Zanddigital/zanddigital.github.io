@@ -80,20 +80,6 @@ jobs:
           echo "Vendored Afterglow revision:"
           git -C afterglow-source rev-parse HEAD
 
-      - name: Install firmware-matched GoldHEN payload in the local ZAND engine
-        run: |
-          set -euo pipefail
-          TARGET="hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin"
-          SOURCE="ps4aio-source/relapse/goldhen/goldhen.bin"
-          test -s "$SOURCE"
-          mkdir -p "$(dirname "$TARGET")"
-          cp "$SOURCE" "$TARGET"
-          test "$(stat -c%s "$TARGET")" = "293120"
-          echo "GoldHEN 2.4b18.12 payload installed into local ZAND engine:"
-          sha256sum "$TARGET"
-          echo "PS4 AIO source revision:"
-          git -C ps4aio-source rev-parse HEAD
-
       - name: Add GoldHEN v2.4b18.14 and enable persistent 5-second auto start
         run: |
           set -euo pipefail
@@ -315,6 +301,7 @@ jobs:
           if manifest_dir.exists():
               for manifest in manifest_dir.glob("*.manifest"):
                   source = manifest.read_text(encoding="utf-8")
+                  source = "\n".join(line for line in source.splitlines() if "goldhen_v2.4b18.12.bin" not in line) + "\n"
                   payload = "../../../includes/payloads/HEN/goldhen_v2.4b18.14.bin"
                   if payload not in source:
                       if "CACHE:\\n" in source:
@@ -386,8 +373,6 @@ jobs:
           grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1300.manifest
           test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin
           grep -q "localStorage.setItem('autoJbTimer', '5')" hosts/fw-unified-500-1402/engine/index.html
-          grep -q 'goldhen_v2.4b18.12.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1302-1352.manifest
-          test -s hosts/fw-unified-500-1402/engine/includes/payloads/HEN/goldhen_v2.4b18.12.bin
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
