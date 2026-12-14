@@ -143,7 +143,7 @@ jobs:
               initial.write_text(source, encoding="utf-8")
 
           # Both payloads are local. v2.4b18 is the legacy official release;
-          # v2.4b18.14 is the newer build with firmware-specific support through 14.02.
+          # v2.4b18.14 is the newer build; firmware gates remain exact and offline manifests are refreshed.
           hens = root / "includes/js/HENs.js"
           hens.write_text(r"""
           var GOLDHEN_VERSIONS = {
