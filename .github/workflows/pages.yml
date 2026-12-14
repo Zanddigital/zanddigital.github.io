@@ -105,7 +105,8 @@ jobs:
           echo "fe67d34f2a67b1f4f018629b51318bab40ba7ad13f2293ae802e6cb57ea202cf  /tmp/GoldHEN_v2.4b18.14.7z" | sha256sum -c -
           mkdir -p /tmp/goldhen14
           7z x -y -o/tmp/goldhen14 /tmp/GoldHEN_v2.4b18.14.7z
-          PAYLOAD="$(find /tmp/goldhen14 -type f -name 'goldhen_2.4b18.14.bin' -print -quit)"
+          PAYLOAD="$(find /tmp/goldhen14 -type f -iname '*goldhen*.bin' -print -quit)"
+          if [ -z "$PAYLOAD" ]; then PAYLOAD="$(find /tmp/goldhen14 -type f -size 298776c -print -quit)"; fi
           test -n "$PAYLOAD"
           test "$(stat -c%s "$PAYLOAD")" = "298776"
           echo "c5480587d99efc2e3cc132352d9b7cf052dd3068280f1686e7fbb37d57e9ba8b  $PAYLOAD" | sha256sum -c -
