@@ -283,6 +283,18 @@ jobs:
               html,
               count=1
           )
+          if 'goldhen-new-option' not in html:
+              needle = '<input type="radio" name="goldhen" value="GHv2.4b18"'
+              pos = html.find(needle)
+              if pos < 0:
+                  raise SystemExit("Could not locate existing GoldHEN version radio.")
+              label_start = html.rfind("<label", 0, pos)
+              label_end = html.find("</label>", pos)
+              if label_start < 0 or label_end < 0:
+                  raise SystemExit("Could not isolate existing GoldHEN version label.")
+              new_labels = """<label id="goldhen-legacy-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18" onchange="setGoldHENVer(this.value);"><p>GoldHEN v2.4b18 (Legacy)</p></label>
+          <label id="goldhen-new-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18.14" onchange="setGoldHENVer(this.value);"><p>⭐ GoldHEN v2.4b18.14 (Latest)</p></label>"""
+              html = html[:label_start] + new_labels + html[label_end + len("</label>"):]
           html = html.replace(
               "<span class=\"text-lg font-semibold text-white/90 select-none\">GoldHEN</span>",
               "<span class=\"text-lg font-semibold text-white/90 select-none\">⭐ GoldHEN طلایی</span>"
