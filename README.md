@@ -38,3 +38,6 @@ Instagram: zand_digital
 <!-- Republish corrected firmware 5.00-14.02 offline USB notice. -->
 
 <!-- Republish updated ZAND host branding and footer wording. -->
+
+
+<!-- Refresh root GitHub Pages from canonical ZAND host source on 2026-12-18. -->
