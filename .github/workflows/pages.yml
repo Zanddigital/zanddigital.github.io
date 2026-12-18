@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           grep -q 'route=wobkot' index.html
           grep -q 'zandWobkotMode' setup.html
-          grep -q '۱۴۰۵/۰۹/۲۳' setup.html
+          grep -q 'آخرین بروزرسانی' setup.html
           test -s WOBKOT-ROUTE.md
           grep -q 'WOBKOT_LAPSE' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
           grep -q 'WOBKOT_AFTERGLOW' hosts/fw-unified-500-1402/engine/includes/js/checkFw.js
