@@ -1,5 +1,5 @@
 name: Deploy ZAND DIGITAL PS4 Host
-# Sync concise responsibility notice from host source 2026-12-20
+# Sync FW14.04 ZAND branded local host UI from source revision 9a50eb9 2026-12-22
 # Trigger source sync after FW14.04 AppCache fix 2026-12-20
 
 on:
