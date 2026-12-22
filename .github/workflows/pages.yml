@@ -143,6 +143,14 @@ jobs:
               "if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');",
               "if (/PlayStation 4/i.test(navigator.userAgent) && localStorage.getItem('zandAutoLaunchV2') !== '1') { localStorage.setItem('autoJb', 'true'); localStorage.setItem('zandAutoLaunchV2', '1'); }\n        else if (localStorage.getItem('autoJb') === null) localStorage.setItem('autoJb', 'false');"
           )
+          # Improve readability of the three ZAND notice items on every firmware route.
+          html = re.sub(
+              r'(<div id="zand-goldhen-warning"[^>]*font:)[^;]+;',
+              r'\\g<1>700 18px/2.1 Tahoma,Arial,sans-serif;',
+              html,
+              count=1
+          )
+          html = html.replace('font-size:15px;margin-bottom:8px', 'font-size:17px;font-weight:700;margin-bottom:8px')
           index.write_text(html, encoding="utf-8")
 
           initial = root / "includes/js/initial.js"
@@ -352,7 +360,113 @@ jobs:
                       flags=re.M
                   )
                   source = re.sub(r'^# ZAND GoldHEN.*$', '# ZAND lean core cache + FW10-11 Wobkot Lapse 2026-12-22', source, flags=re.M)
-                  source = source.rstrip() + "\nNETWORK:\n*\n"
+                  # Normalize AppCache sections: exactly one NETWORK wildcard, never append duplicates.
+                  source = re.sub(r'(?m)^NETWORK:\\s*\\n(?:\\*\\s*\\n)?', '', source)
+                  source = re.sub(r'^# ZAND lean core cache.*
+
+          # Faster cache handoff; the jailbreak auto-start timer remains five seconds.
+          cache_page = root / "cache.html"
+          if cache_page.exists():
+              html = cache_page.read_text(encoding="utf-8")
+              html = html.replace("}, 1000);", "}, 250);").replace("}, 800);", "}, 250);")
+              cache_page.write_text(html, encoding="utf-8")
+
+          # FW10.00–11.52 defaults to Wobkot Lapse; Afterglow remains preferred from 12.00.
+          fwjs = root / "includes/js/firmware.js"
+          if fwjs.exists():
+              source = fwjs.read_text(encoding="utf-8")
+              source = source.replace(
+                  "id:          EXPLOIT_CHAINS.WOBKOT_LAPSE,\n        label:       'Wobkot Lapse',\n        min:         9.00,\n        max:         12.02,\n        isDefault:   false,",
+                  "id:          EXPLOIT_CHAINS.WOBKOT_LAPSE,\n        label:       'Wobkot Lapse',\n        min:         9.00,\n        max:         12.02,\n        isDefault:   true,\n        prefMin:     10.00,\n        prefMax:     11.52,"
+              )
+              source = source.replace(
+                  "id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,\n        label:       'Wobkot Afterglow',\n        min:         9.00,\n        max:         14.02,\n        isDefault:   true,\n        prefMin:     10.00,",
+                  "id:          EXPLOIT_CHAINS.WOBKOT_AFTERGLOW,\n        label:       'Wobkot Afterglow',\n        min:         9.00,\n        max:         14.02,\n        isDefault:   true,\n        prefMin:     12.00,"
+              )
+              fwjs.write_text(source, encoding="utf-8")
+          PY
+          done
+
+          python3 - <<'PY'
+          from pathlib import Path
+          launcher = Path("launcher.appcache")
+          if launcher.exists():
+              source = launcher.read_text(encoding="utf-8")
+              source = source.replace("ZAND DIGITAL staged cache flow v5", "ZAND DIGITAL staged cache flow v7").replace("ZAND DIGITAL staged cache flow v6", "ZAND DIGITAL staged cache flow v7")
+              launcher.write_text(source, encoding="utf-8")
+          sw = Path("sw.js")
+          if sw.exists():
+              source = sw.read_text(encoding="utf-8")
+              source = source.replace("zand-ps4-shell-v4", "zand-ps4-shell-v5")
+              sw.write_text(source, encoding="utf-8")
+          PY
+          echo "GoldHEN v2.4b18.14 verified and copied to all five local firmware routes."
+          for route in hosts/fw-900 hosts/fw-1000-1100 hosts/fw-1252-1300 hosts/fw-1360-1402 hosts/fw-unified-500-1402; do
+            test -s "$route/engine/includes/payloads/HEN/goldhen_v2.4b18.14.bin"
+            node --check "$route/engine/includes/js/HENs.js"
+          done
+
+      - name: Ensure legacy and latest GoldHEN choices are present in engine settings
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          for route in ("fw-900", "fw-1000-1100", "fw-1252-1300", "fw-1360-1402", "fw-unified-500-1402"):
+              page = Path("hosts") / route / "engine/index.html"
+              html = page.read_text(encoding="utf-8")
+              if "goldhen-new-option" not in html:
+                  needle = '<input type="radio" name="goldhen" value="GHv2.4b18"'
+                  pos = html.find(needle)
+                  if pos < 0:
+                      raise SystemExit(f"GoldHEN radio not found in {page}")
+                  start = html.rfind("<label", 0, pos)
+                  end = html.find("</label>", pos)
+                  if start < 0 or end < 0:
+                      raise SystemExit(f"GoldHEN label boundaries not found in {page}")
+                  options = """<label id="goldhen-legacy-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18" onchange="setGoldHENVer(this.value);"><p>GoldHEN v2.4b18 (Legacy)</p></label>
+          <label id="goldhen-new-option" class="flex items-center text-white/80"><input type="radio" name="goldhen" value="GHv2.4b18.14" onchange="setGoldHENVer(this.value);"><p>⭐ GoldHEN v2.4b18.14 (Latest)</p></label>"""
+                  html = html[:start] + options + html[end + len("</label>"):]
+                  page.write_text(html, encoding="utf-8")
+              if "goldhen-new-option" not in html:
+                  raise SystemExit(f"Latest GoldHEN option missing from {page}")
+              print(f"GoldHEN choices verified: {page}")
+          PY
+
+      - name: Validate staged cache flow and GoldHEN firmware mapping
+        run: |
+          set -euo pipefail
+          test -s setup.html
+          grep -q 'setup.html?route=unified' index.html
+          grep -q 'zandLastEngine' index.html
+          grep -q 'zandAutoLaunch' setup.html
+          grep -q 'انتخاب فریمور دیگر' hosts/fw-unified-500-1402/engine/index.html
+          grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-900/engine/index.html
+          grep -q "localStorage.setItem('autoJb', 'true')" hosts/fw-1000-1100/engine/index.html
+          grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/js/HENs.js
+          grep -q 'goldhen_v2.4b18.14.bin' hosts/fw-unified-500-1402/engine/includes/caches/manifest/1300.manifest
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+, '# ZAND lean core cache + firmware-specific chains 2026-12-23', source, flags=re.M)
+                  source = source.rstrip() + "\\nNETWORK:\\n*\\n"
                   manifest.write_text(source, encoding="utf-8")
 
           # Faster cache handoff; the jailbreak auto-start timer remains five seconds.
