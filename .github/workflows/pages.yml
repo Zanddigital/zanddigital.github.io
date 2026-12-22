@@ -146,7 +146,7 @@ jobs:
           # Improve readability of the three ZAND notice items on every firmware route.
           html = re.sub(
               r'(<div id="zand-goldhen-warning"[^>]*font:)[^;]+;',
-              r'\\g<1>700 18px/2.1 Tahoma,Arial,sans-serif;',
+              r'\g<1>700 18px/2.1 Tahoma,Arial,sans-serif;',
               html,
               count=1
           )
@@ -361,7 +361,7 @@ jobs:
                   )
                   source = re.sub(r'^# ZAND GoldHEN.*$', '# ZAND lean core cache + FW10-11 Wobkot Lapse 2026-12-22', source, flags=re.M)
                   # Normalize AppCache sections: exactly one NETWORK wildcard, never append duplicates.
-                  source = re.sub(r'(?m)^NETWORK:\\s*\\n(?:\\*\\s*\\n)?', '', source)
+                  source = re.sub(r'(?m)^NETWORK:\s*\n(?:\*\s*\n)?', '', source)
                   source = re.sub(r'^# ZAND lean core cache.*
 
           # Faster cache handoff; the jailbreak auto-start timer remains five seconds.
@@ -466,7 +466,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 , '# ZAND lean core cache + firmware-specific chains 2026-12-23', source, flags=re.M)
-                  source = source.rstrip() + "\\nNETWORK:\\n*\\n"
+                  source = source.rstrip() + "\nNETWORK:\n*\n"
                   manifest.write_text(source, encoding="utf-8")
 
           # Faster cache handoff; the jailbreak auto-start timer remains five seconds.
